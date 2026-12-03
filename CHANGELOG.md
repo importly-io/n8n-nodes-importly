@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- The source moved to its own repository, [importly-io/n8n-nodes-importly](https://github.com/importly-io/n8n-nodes-importly). The node itself is unchanged.
+- README: the template links point to the new repository.
+
 ## 0.3.0
 
 0.2.0 never reached npm (its publish failed), so its changes below ship in this version too.

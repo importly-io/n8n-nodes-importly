@@ -1,0 +1,61 @@
+# Publishes n8n-nodes-importly to npm with a provenance statement.
+# n8n requires community nodes to be published from GitHub Actions with npm provenance
+# (since 2026-05-01) before they can be verified for n8n Cloud.
+#
+# Release: bump "version" in package.json (and package-lock.json) and CHANGELOG.md, commit,
+# then either
+#   - push a tag with the version (git tag 0.3.1 && git push origin 0.3.1; v0.3.1 works too), or
+#   - run this workflow by hand (Actions > Publish > Run workflow) on main.
+# Auth: npm trusted publishing (OIDC). On npmjs.com > n8n-nodes-importly > Settings > Trusted
+# Publisher, GitHub Actions: importly-io / n8n-nodes-importly / publish.yml. No token needed.
+# An NPM_TOKEN repository secret (granular token with publish rights) still works as a fallback.
+
+name: Publish
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - '*.*.*'
+      - 'v*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+          cache: npm
+
+      - name: Check the tag matches the package version
+        if: github.ref_type == 'tag'
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME#v}" != "${VERSION}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version ${VERSION}" >&2
+            exit 1
+          fi
+
+      # Trusted publishing needs npm >= 11.5.1; Node 22 ships npm 10.
+      - run: npm install -g npm@^11.5.1
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      - name: Publish
+        # RELEASE_MODE lets the starter's prepublishOnly guard (n8n-node prerelease) through.
+        # Verbose logging shows the OIDC token exchange, which fails silently into ENEEDAUTH
+        # when no trusted publisher is set up on npmjs.com.
+        run: npm publish --provenance --access public --loglevel verbose
+        env:
+          RELEASE_MODE: 'true'
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

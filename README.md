@@ -48,11 +48,11 @@ Failed jobs stop the workflow with Importly's message (for example "Source video
 
 ## Templates
 
-Three ready-made workflows live in [`n8n/templates`](https://github.com/importly-io/importly-integrations/tree/main/n8n/templates) on GitHub. In n8n, open a new workflow, use the **...** menu to import from URL, and paste one of these links (or download the file and import it from file):
+Three ready-made workflows live in [`templates/`](https://github.com/importly-io/n8n-nodes-importly/tree/main/templates) on GitHub. In n8n, open a new workflow, use the **...** menu to import from URL, and paste one of these links (or download the file and import it from file):
 
-- [Save new YouTube videos to Google Drive](https://raw.githubusercontent.com/importly-io/importly-integrations/main/n8n/templates/save-youtube-videos-to-google-drive.json): every new video on a YouTube channel lands in a Google Drive folder.
-- [YouTube transcripts to Google Sheets](https://raw.githubusercontent.com/importly-io/importly-integrations/main/n8n/templates/youtube-transcripts-to-google-sheets.json): add video links to a sheet and get the title, language and transcript filled in every day.
-- [TikTok and Instagram links from a form to S3](https://raw.githubusercontent.com/importly-io/importly-integrations/main/n8n/templates/tiktok-instagram-form-to-s3.json): a form takes a TikTok or Instagram link and saves the video plus a metadata JSON file to S3.
+- [Save new YouTube videos to Google Drive](https://raw.githubusercontent.com/importly-io/n8n-nodes-importly/main/templates/save-youtube-videos-to-google-drive.json): every new video on a YouTube channel lands in a Google Drive folder.
+- [YouTube transcripts to Google Sheets](https://raw.githubusercontent.com/importly-io/n8n-nodes-importly/main/templates/youtube-transcripts-to-google-sheets.json): add video links to a sheet and get the title, language and transcript filled in every day.
+- [TikTok and Instagram links from a form to S3](https://raw.githubusercontent.com/importly-io/n8n-nodes-importly/main/templates/tiktok-instagram-form-to-s3.json): a form takes a TikTok or Instagram link and saves the video plus a metadata JSON file to S3.
 
 ## Pricing
 
@@ -70,6 +70,8 @@ npm run lint
 npm test      # builds, then runs the unit tests in test/
 npm run dev   # runs n8n locally with this node loaded (needs Docker or Podman)
 ```
+
+Releases are published to npm from GitHub Actions with a provenance statement: bump `version` in `package.json` and `CHANGELOG.md`, commit, then push a tag with the version (`git tag 0.3.1 && git push origin 0.3.1`) or run the **Publish** workflow by hand.
 
 ## Resources
 
