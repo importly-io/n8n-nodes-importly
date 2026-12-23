@@ -319,6 +319,9 @@ test('Continue On Fail outputs the error per item instead of stopping', async ()
 	assert.equal(output[0].json.title, 'OK');
 	assert.match(output[1].json.error, /must start with http/);
 	assert.deepEqual(output[1].pairedItem, { item: 1 });
+	// n8n routes an item to the error output only when it carries this field.
+	assert.equal(output[0].error, undefined);
+	assert.match(output[1].error.message, /must start with http/);
 });
 
 test('times out with the job ID when the job keeps running', async () => {

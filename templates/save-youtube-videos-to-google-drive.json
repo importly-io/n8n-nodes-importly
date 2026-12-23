@@ -3,33 +3,17 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Save new YouTube videos to Google Drive\nEvery new upload on a channel lands in a Drive folder as a video (or audio) file. Works on n8n Cloud and on servers where YouTube blocks downloads.\n\n### Setup\n1. Get an Importly API key at https://www.importly.io/dashboard/api-key?utm_source=n8n&utm_medium=template&utm_campaign=guerrilla-2026-11 (free to try, no card required).\n2. In the **Importly** node, create an **Importly API** credential and paste the key.\n3. In **New video on channel**, replace `CHANNEL_ID` with the channel's ID (the `UC...` part of its URL).\n4. In **Upload to Google Drive**, connect Google Drive and pick a folder.\n\nAny link works the same way: TikTok, Instagram, X, podcasts and 1,000+ other sites.",
-        "height": 420,
-        "width": 420
+        "content": "## Save new YouTube videos to Google Drive\n\n### How it works\nEvery hour, this workflow checks a YouTube channel for new uploads. Importly turns each new link into a video file, and the file is saved to your Google Drive folder. If one video can't be downloaded, the others are still saved.\n\n### Setup\n1. This workflow uses the community node `n8n-nodes-importly` (tested with 0.3.2 on n8n 2.50.18). [Install it](https://docs.n8n.io/integrations/community-nodes/installation/) from **Settings > Community Nodes** on a self-hosted n8n.\n2. Get an [Importly API key](https://www.importly.io/dashboard/api-key?utm_source=n8n&utm_medium=template&utm_campaign=guerrilla-2026-11) (free to try, no card required) and paste it into a new **Importly API** credential.\n3. In **New video on channel**, replace `CHANNEL_ID` with the channel's ID (the `UC...` part of its URL).\n4. In **Upload to Google Drive**, connect your account and pick a folder.\n\n### Customization\nIn **Download the video** > Options, choose audio only, change the quality, or set **Max Cost (USD)** (downloads are about $0.002 per MB). Links from TikTok, Instagram, X and podcasts work too: swap the trigger for your own source of links.",
+        "height": 500,
+        "width": 500
       },
       "id": "98d4d985-e93a-4f5e-af31-c121115e23ff",
-      "name": "Setup",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -80,
-        -260
-      ]
-    },
-    {
-      "parameters": {
-        "content": "### Change what gets saved\nOpen **Download the video** > Options:\n- **Format**: Audio Only for podcasts or music\n- **Video Quality**: 720p by default\n- **Max Cost (USD)**: caps each download (about $0.002 per MB)",
-        "height": 220,
-        "width": 360,
-        "color": 7
-      },
-      "id": "05587822-89b5-4893-bc10-5f2d180ad10b",
-      "name": "Options",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        600,
-        -260
+        -560,
+        -120
       ]
     },
     {
@@ -72,7 +56,8 @@
       "position": [
         300,
         200
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {

@@ -3,33 +3,65 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## TikTok and Instagram links from a form to S3\nSomeone pastes a TikTok, Instagram Reel or YouTube Short link into the form. The video and a JSON file with its metadata (caption, uploader, views, likes, tags) are saved side by side in your S3 bucket.\n\n### Setup\n1. Get an Importly API key at https://www.importly.io/dashboard/api-key?utm_source=n8n&utm_medium=template&utm_campaign=guerrilla-2026-11 (free to try, no card required).\n2. In the **Importly** node, create an **Importly API** credential and paste the key.\n3. Connect AWS in both **Save** nodes and set your bucket name. For Cloudflare R2, Backblaze B2 or MinIO, use the **S3** node instead with your endpoint.\n4. Activate the workflow and share the form URL from **Link form**.",
-        "height": 440,
-        "width": 440
+        "content": "## Save TikTok and Instagram videos from a form to S3\n\n### How it works\nSomeone pastes a TikTok, Instagram Reel or YouTube Shorts link into a form. Importly reads the caption, uploader, views, likes and tags, then downloads the video. Both are saved side by side in your S3 bucket. If the video can't be downloaded, its metadata is still saved.\n\n### Setup\n1. This workflow uses the community node `n8n-nodes-importly` (tested with 0.3.2 on n8n 2.50.18). [Install it](https://docs.n8n.io/integrations/community-nodes/installation/) from **Settings > Community Nodes** on a self-hosted n8n.\n2. Get an [Importly API key](https://www.importly.io/dashboard/api-key?utm_source=n8n&utm_medium=template&utm_campaign=guerrilla-2026-11) (free to try, no card required) and paste it into a new **Importly API** credential.\n3. Connect AWS in both **Save** nodes and replace `your-bucket` with your bucket name.\n4. Activate the workflow and share the form URL from **Link form**.\n\n### Customization\nFor Cloudflare R2, Backblaze B2 or MinIO, use the **S3** node with your endpoint. In **Download the video** > Options, change the quality or **Max Cost (USD)**. For large videos, turn on **Copy to Your S3 Bucket** so the file skips n8n.",
+        "height": 520,
+        "width": 500
       },
       "id": "8969a52e-25d6-4979-ad51-f9c340afffd5",
-      "name": "Setup",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -80,
-        -320
+        -560,
+        -60
       ]
     },
     {
       "parameters": {
-        "content": "### Want Importly to write to S3 directly?\nSave your bucket once on the Importly dashboard, then in **Download the video** > Options turn on **Copy to Your S3 Bucket** and turn off **Download File**. The file never passes through n8n, which suits large videos.",
-        "height": 220,
-        "width": 380,
+        "content": "### 1. Read the link\nThe form takes one link. Importly returns its metadata, including the ID used to name the folder.",
+        "height": 340,
+        "width": 400,
         "color": 7
       },
       "id": "b2cb5e75-37e9-47c7-8b1a-f57b99dab56b",
-      "name": "Note",
+      "name": "Read the link",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        760,
-        -260
+        -40,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Save the video\nDownloads up to 1080p, then uploads the file.",
+        "height": 340,
+        "width": 440,
+        "color": 7
+      },
+      "id": "0f0c2d1e-5a43-4b0e-9a57-6f6f3a1c7b11",
+      "name": "Save the video",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Save the metadata\nWrites the same details to `metadata.json`.",
+        "height": 320,
+        "width": 440,
+        "color": 7
+      },
+      "id": "7b9a4c52-1d1f-4a86-8c0c-2f4f1b0d9e22",
+      "name": "Save the metadata",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        400
       ]
     },
     {
@@ -95,7 +127,8 @@
       "position": [
         440,
         200
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -127,7 +160,7 @@
       "typeVersion": 1.1,
       "position": [
         440,
-        420
+        540
       ]
     },
     {
@@ -143,7 +176,7 @@
       "typeVersion": 2,
       "position": [
         660,
-        420
+        540
       ]
     }
   ],

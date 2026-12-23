@@ -3,33 +3,65 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## YouTube transcripts into Google Sheets\nAdd video links to a sheet; this fills in the title, transcript and language for every row that doesn't have one yet. Uses the video's captions ($0.003 each), or speech-to-text for videos without captions if you turn it on.\n\n### Setup\n1. Get an Importly API key at https://www.importly.io/dashboard/api-key?utm_source=n8n&utm_medium=template&utm_campaign=guerrilla-2026-11 (free to try, no card required).\n2. In the **Importly** node, create an **Importly API** credential and paste the key.\n3. Make a Google Sheet with the columns `url`, `title`, `language`, `transcript`.\n4. Pick that sheet in **Read video links** and **Write transcript to sheet**.\n\nPrefer Notion? Swap the last node for **Notion > Create database page** and map the same fields.",
-        "height": 440,
-        "width": 440
+        "content": "## YouTube transcripts to Google Sheets\n\n### How it works\nOnce a day, this workflow reads the video links in your sheet and skips the ones already done. Importly gets each video's transcript and title, and they are written back to the same row. If a link fails, the reason goes in its transcript cell and the other rows still fill in.\n\n### Setup\n1. This workflow uses the community node `n8n-nodes-importly` (tested with 0.3.2 on n8n 2.50.18). [Install it](https://docs.n8n.io/integrations/community-nodes/installation/) from **Settings > Community Nodes** on a self-hosted n8n.\n2. Get an [Importly API key](https://www.importly.io/dashboard/api-key?utm_source=n8n&utm_medium=template&utm_campaign=guerrilla-2026-11) (free to try, no card required) and paste it into a new **Importly API** credential.\n3. Make a Google Sheet with the columns `url`, `title`, `language` and `transcript`.\n4. Pick that sheet in **Read video links** and **Write transcript to sheet**.\n\n### Customization\nCaptions cost $0.003 per video. For videos without captions, set **Mode** to **Auto: Captions, Else Speech-to-Text** in **Get transcript** > Options ($0.01 per minute). For Notion, swap the last node for **Create database page**.",
+        "height": 480,
+        "width": 500
       },
       "id": "ec61ff68-c94b-4857-96c7-98b9c45bd50d",
-      "name": "Setup",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -80,
-        -300
+        -560,
+        -120
       ]
     },
     {
       "parameters": {
-        "content": "### Videos without captions\nIn **Get transcript** > Options, set **Mode** to **Auto: Captions, Else Speech-to-Text** (captions where there are any, $0.01 per minute otherwise). Add **Max Cost (USD)** to cap long videos.\n\nA link that fails (no captions, private, removed) gets `Error: ...` in its transcript cell, so the other rows still fill in and it isn’t retried every day. Clear the cell to try again.\n\nGoogle Sheets cells hold 50,000 characters, so very long transcripts are cut to fit.",
-        "height": 320,
-        "width": 360,
+        "content": "### 1. Find new links\nReads the sheet and keeps rows with a link and an empty transcript. Clear a cell to try that row again.",
+        "height": 360,
+        "width": 640,
         "color": 7
       },
       "id": "be1374bc-d961-49da-8bb7-7e6c8eb4c2ae",
-      "name": "No captions",
+      "name": "Find new links",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        680,
-        -240
+        -40,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Get the transcript\nFetches the captions, then the title.",
+        "height": 360,
+        "width": 420,
+        "color": 7
+      },
+      "id": "3c5e8f70-92ab-4c1d-b6d3-a1e4c7f80b33",
+      "name": "Get the text",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Save it\nCells hold 50,000 characters, so very long transcripts are cut.",
+        "height": 360,
+        "width": 260,
+        "color": 7
+      },
+      "id": "d2a6b1f4-6e07-4f39-8b25-c9d0e3a15c44",
+      "name": "Save it",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        20
       ]
     },
     {

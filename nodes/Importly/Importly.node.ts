@@ -64,6 +64,9 @@ export class Importly implements INodeType {
 								error: (error as Error).message,
 								description: (error as NodeOperationError).description,
 							},
+							// n8n sends an item to the error output by this field. Without it, the extra
+							// "description" above makes n8n treat the item as a success.
+							error: new NodeOperationError(this.getNode(), error as Error, { itemIndex }),
 							pairedItem: { item: itemIndex },
 						},
 					];

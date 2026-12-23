@@ -85,6 +85,44 @@ for (const file of templates) {
 	});
 }
 
+// n8n's rules for its template library:
+// https://docs.n8n.io/contribute/create-templates/sticky-note-guidelines.md
+const wordCount = (text) => text.split(/\s+/).filter(Boolean).length;
+
+for (const file of templates) {
+	test(`${file} has the notes n8n's template library asks for`, () => {
+		const workflow = JSON.parse(fs.readFileSync(path.join(templatesDir, file), 'utf8'));
+		const isNote = (node) => node.type === 'n8n-nodes-base.stickyNote';
+		const [overview, ...sections] = workflow.nodes.filter(isNote);
+		const { content, color } = overview.parameters;
+		assert.equal(color, undefined, 'the overview is the default yellow');
+		for (const heading of ['### How it works', '### Setup', '### Customization']) {
+			assert.ok(content.includes(heading), heading);
+		}
+		assert.ok(wordCount(content) >= 100 && wordCount(content) <= 300, 'overview is 100-300 words');
+		assert.match(content, /`n8n-nodes-importly` \(tested with [\d.]+ on n8n [\d.]+\)/);
+		assert.match(content, /docs\.n8n\.io\/integrations\/community-nodes\/installation/);
+		assert.ok(!/n8n Cloud/.test(content), 'no n8n Cloud claim until the node is verified');
+
+		if (workflow.nodes.filter((node) => !isNote(node)).length >= 4) {
+			assert.ok(sections.length > 0, 'has section notes');
+		}
+		for (const section of sections) {
+			assert.equal(section.parameters.color, 7, 'section notes are white');
+			assert.ok(wordCount(section.parameters.content) < 50, 'section notes are under 50 words');
+		}
+	});
+}
+
+for (const file of ['save-youtube-videos-to-google-drive.json', 'tiktok-instagram-form-to-s3.json']) {
+	test(`${file} keeps going when a download fails`, () => {
+		const workflow = JSON.parse(fs.readFileSync(path.join(templatesDir, file), 'utf8'));
+		const download = workflow.nodes.find((node) => node.name === 'Download the video');
+		assert.equal(download.onError, 'continueErrorOutput');
+		assert.equal(workflow.connections['Download the video'].main.length, 1, 'failed items go nowhere');
+	});
+}
+
 test('the transcripts template keeps going when one link fails', () => {
 	const workflow = JSON.parse(
 		fs.readFileSync(path.join(templatesDir, 'youtube-transcripts-to-google-sheets.json'), 'utf8'),

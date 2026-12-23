@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- **On Error: Continue (using error output)** works: failed items now leave through the error output. Before, they came out of the normal output.
+- Templates: setup notes in n8n's template format, and one failed download no longer stops the Google Drive and S3 workflows.
+
 ## 0.3.1
 
 - The source moved to its own repository, [importly-io/n8n-nodes-importly](https://github.com/importly-io/n8n-nodes-importly). The node itself is unchanged.
